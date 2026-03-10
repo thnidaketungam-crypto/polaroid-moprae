@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ถ่ายภาพกับโมแพร</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; background: #fff0f6; margin:0; }
+    video, canvas { width: 100%; max-width: 360px; border-radius: 12px; }
+    .container { display: flex; flex-direction: column; align-items: center; padding: 10px; }
+    .btn { margin: 10px; padding: 12px 20px; background: #ff69b4; color: white; border: none; border-radius: 8px; font-size: 16px; text-decoration: none; display: inline-block; }
+    .btn:hover { background: #ff85c1; cursor: pointer; }
+    .caption { font-size: 18px; margin-top: 8px; color: #ff69b4; }
+    .polaroid-frame {
+      background: white;
+      padding: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      margin-top: 20px;
+      display: inline-block;
+      width: 100%;
+      max-width: 380px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>ถ่ายภาพกับโมแพร ✨</h2>
+
+    <!-- กล้องมือถือ -->
+    <video id="video" autoplay playsinline></video>
+    <button class="btn" onclick="takePhoto()">📸 ถ่ายรูปเต็มจอ</button>
+
+    <!-- กรอบโพลารอยด์ -->
+    <div class="polaroid-frame">
+      <canvas id="canvas" width="360" height="480"></canvas>
+      <div class="caption">คุณ & โมแพร 💖</div>
+    </div>
+    <a id="downloadLink" class="btn">⬇️ ดาวน์โหลดโพลารอยด์</a>
+  </div>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const downloadLink = document.getElementById('downloadLink');
+    let superstarImg = new Image();
+
+    // โหลดภาพโมแพร (ใส่ base64 หรือ URL ของภาพที่คุณอัปโหลด)
+    superstarImg.src = "data:image/jpeg;base64,...."; 
+    superstarImg.onload = startCamera;
+
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+        video.srcObject = stream;
+      } catch (err) {
+        alert("กรุณาอนุญาตให้ใช้กล้องในเบราว์เซอร์");
+      }
+    }
+
+    function takePhoto() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      // พื้นหลังโพลารอยด์
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      // วาดภาพโมแพรเต็มพื้นหลัง
+      ctx.drawImage(superstarImg, 0, 0, canvas.width, canvas.height);
+
+      // วาดภาพจากกล้องทับด้านหน้า
+      ctx.drawImage(video, 60, 120, 240, 240);
+
+      // เพิ่มกลิตเตอร์
+      for (let i = 0; i < 80; i++) {
+        const x = Math.random() * canvas.width;
+        const y = Math.random() * canvas.height;
+        ctx.fillStyle = `rgba(255, 182, 193, ${Math.random()})`;
+        ctx.beginPath();
+        ctx.arc(x, y, Math.random() * 3 + 1, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+
+      // สร้างลิงก์ดาวน์โหลด
+      downloadLink.href = canvas.toDataURL("image/png");
+      downloadLink.download = "ถ่ายภาพกับโมแพร.png";
+    }
+  </script>
+</body>
+</html>
